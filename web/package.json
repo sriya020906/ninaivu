@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test src/ask.test.js src/before.emergency.test.js src/during.emergency.test.js src/emergency.test.js src/extract.test.js src/store.test.js"
+    "test": "node --test src/ask.test.js src/before.emergency.test.js src/during.emergency.test.js src/emergency.test.js src/extract.test.js src/store.test.js src/codemixed.test.js src/confidence.test.js"
   },
   "dependencies": {
     "react": "18.3.1",
@@ -15,6 +15,6 @@
   },
   "devDependencies": {
     "@vitejs/plugin-react": "4.3.4",
-    "vite": "^8.4.0"
+    "vite": "5.4.11"
   }
 }

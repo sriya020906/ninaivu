@@ -8,6 +8,7 @@ const SIGN_KEYS = {
   unconscious: 'emergencySignUnconscious',
   bleeding: 'emergencySignBleeding',
   strokeSigns: 'emergencySignStroke',
+  accident: 'emergencySignAccident',
 };
 
 export default function EmergencyScreen({ sign, lang, onReturn }) {

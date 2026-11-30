@@ -9,6 +9,7 @@
 //   tests: [string], testSchedules: [{ test, date: { type:'date', day, month } }]
 //   warningSigns: [string], nextVisit: { type:'date', day, month } | { type:'after', n, unit } | 'unclear'
 // }
+import { canonicalizeMedicines } from './phonetic.js';
 import { MEDICINES, TIMES, FOOD, UNSURE, MONTHS, UNITS, TESTS, WARNINGS, CONDITIONAL, NUMBER_WORDS, displayMedName } from './lexicon.js';
 
 export const UNCLEAR = 'unclear';
@@ -37,9 +38,12 @@ const NUMBER_KEYS = Object.keys(NUMBER_WORDS).sort((a, b) => b.length - a.length
 
 // Lower-case, digits for number words, "500mg" -> "500 mg", all mg spellings -> "mg".
 export function normalize(text) {
-  let s = ` ${(text || '').toLowerCase()} `;
+  // English medicine names written in Tamil/Devanagari script -> English (see phonetic.js).
+  let s = ` ${canonicalizeMedicines(text || '').toLowerCase()} `;
   s = s.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966));
-  s = s.replace(/milligrams?|मिलीग्राम|एमजी|एम जी|எம்ஜி|மில்லிகிராம்/g, ' mg');
+  s = s.replace(/milligrams?|मिलीग्राम|मि\.ग्रा\.?|एम\.? ?जी|எம்\.? ?ஜி|மி\.கி\.?|மில்லிகிராம்|மில்லி கிராம்/g, ' mg');
+  // "ml" only right after a number: Hindi "मिली" also means "got".
+  s = s.replace(/(\d)\s*(?:மில்லி|எம்\.? ?எல்|मिली|एम\.? ?एल)(?![\p{L}\p{M}])/gu, '$1 ml');
   for (const w of NUMBER_KEYS) {
     s = s.replace(new RegExp(`(?<![\\p{L}\\p{M}])${esc(w)}(?![\\p{L}\\p{M}])`, 'gu'), String(NUMBER_WORDS[w]));
   }
@@ -99,7 +103,7 @@ export function parseVisit(text) {
 }
 
 const DOSE_RE = /(\d+(?:\.\d+)?)\s*(mg|mcg|ml|units?|iu)(?![a-z])/;
-const TAB_RE = /(\d+|half|அரை|आधी|आधा)\s*(tablets?|tabs?|மாத்திரை|गोली|गोलियां|गोलियाँ)/u;
+const TAB_RE = /(\d+|half|அரை|आधी|आधा|हाफ|ஹாஃப்)\s*(tablets?|tabs?|capsules?|மாத்திரை|டேப்லெட்|டேப்லட்|டாப்லெட்|டேப்ளெட்|கேப்ஸ்யூல்|गोली|गोलियां|गोलियाँ|टैबलेट|टेबलेट|कैप्सूल)/u;
 
 export function parseDose(text) {
   const s = normalize(text);
@@ -140,7 +144,9 @@ export const isUnsure = (text) => hasAny(normalize(text), UNSURE);
 const NOT_A_DRUG = new Set(['take', 'takes', 'tablet', 'tablets', 'give', 'have', 'with', 'also', 'then', 'dose', 'syrup',
   'capsule', 'about', 'daily', 'morning', 'night', 'after', 'before', 'food', 'every', 'only', 'continue', 'start', 'this', 'that']);
 const VISIT_CUES = ['come back', 'come again', 'return', 'review', 'next visit', 'follow up', 'follow-up', 'see me', 'visit again',
-  'meet me', 'வாருங்கள்', 'வாங்க', 'வரவும்', 'வர வேண்டும்', 'வரணும்', 'வந்து பாருங்க', 'आना', 'आइए', 'आएं', 'आइये', 'दिखाना', 'दिखाएं', 'फिर से आ'];
+  'meet me', 'வாருங்கள்', 'வாங்க', 'வரவும்', 'வர வேண்டும்', 'வரணும்', 'வந்து பாருங்க', 'आना', 'आइए', 'आएं', 'आइये', 'दिखाना', 'दिखाएं', 'फिर से आ',
+  // English cues as the ta-IN / hi-IN recognizer writes them
+  'கம் பேக்', 'ரிவ்யூ', 'ரிவியூ', 'ஃபாலோ அப்', 'பாலோ அப்', 'நெக்ஸ்ட் விசிட்', 'रिव्यू', 'फॉलो अप', 'फ़ॉलो अप', 'नेक्स्ट विजिट', 'कम बैक'];
 const SENTENCE_END = /[.?!।\n]/;
 
 function findMentions(s) {

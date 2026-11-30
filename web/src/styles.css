@@ -253,3 +253,6 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 .score { font-size: 12px; opacity: 0.8; }
 .voice-loading { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; box-shadow: var(--shadow); }
 .spinner.small { width: 18px; height: 18px; border-width: 3px; border-color: rgba(255,255,255,0.3); border-top-color: #fff; }
+/* Accepted Tamil/Hindi phrase scored 0.4–0.7: used, but flagged for the read-back confirmation */
+.transcript p.confirm { background: var(--warn-soft); border-left: 4px solid #f0cf8c; padding: 2px 8px; border-radius: 6px; }
+.confirm-tag { font-size: 13px; color: #8a5a00; font-style: normal; }

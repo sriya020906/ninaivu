@@ -6,8 +6,9 @@ import { NinaivuSays } from '../components/Bubbles.jsx';
 import Review from '../components/Review.jsx';
 import RecapCard from '../components/RecapCard.jsx';
 import { RecordIcon, StopIcon, MicIcon } from '../components/Icons.jsx';
-import { isLowConfidence, hasRealScore } from '../useListen.js';
+import { isLowConfidence, hasRealScore, needsConfirm } from '../useListen.js';
 import { redact } from '../redact.js';
+import { canonicalizeMedicines } from '../phonetic.js';
 import { extractRules, fromLLM, ground, isEmptyRecap } from '../extract.js';
 import { buildRecapText } from '../recap.js';
 import { consents, recaps, newId } from '../store.js';
@@ -81,8 +82,8 @@ export default function During({ app }) {
       silenceMs: m === 'memory' ? 8000 : 2 * 60 * 1000,
       onPhrase: ({ text, confidence }) => {
         if (!text) return;
-        const ok = !isLowConfidence(text, confidence);
-        setPhrases((p) => [...p, { text, ok, confidence }]);
+        const ok = !isLowConfidence(text, confidence, l);
+        setPhrases((p) => [...p, { text, ok, confirm: ok && needsConfirm(confidence), confidence }]);
         if (onUtterance?.(text)) {
           setPaused(true);
           setEmergencyPaused(true);
@@ -173,7 +174,9 @@ export default function During({ app }) {
       return;
     }
     setStage('processing');
-    const redacted = redact(text);
+    // Redact first, then turn Tamil/Devanagari spellings of English drug names into English,
+    // so both Gemini and the offline rules see "metformin".
+    const redacted = canonicalizeMedicines(redact(text));
     const { data, engine } = await extract(redacted, lang);
     const grounded = ground(data, redacted);
     if (isEmptyRecap(grounded)) {
@@ -256,8 +259,9 @@ export default function During({ app }) {
         {!voice.canListen && <div className="banner warn">{t('noRecognition', lang)}</div>}
         <div className="transcript" aria-live="polite">
           {phrases.map((p, i) => (
-            <p key={i} className={p.ok ? '' : 'bad'}>
+            <p key={i} className={!p.ok ? 'bad' : p.confirm ? 'confirm' : ''}>
               {p.text}
+              {p.confirm && <em className="confirm-tag"> ({t('pleaseConfirm', lang)} · score {p.confidence.toFixed(2)})</em>}
               {!p.ok && (
                 <em>
                   {' '}({t('unclearPhrase', lang)}

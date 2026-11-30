@@ -80,6 +80,7 @@ const S = {
   emergencySignUnconscious: { en: 'unconsciousness', ta: 'நினைவிழப்பு', hi: 'बेहोशी' },
   emergencySignBleeding: { en: 'severe bleeding', ta: 'கடுமையான ரத்தப்போக்கு', hi: 'गंभीर रक्तस्राव' },
   emergencySignStroke: { en: 'possible stroke warning signs', ta: 'பக்கவாத எச்சரிக்கை அறிகுறிகள் இருக்கலாம்', hi: 'संभावित स्ट्रोक के चेतावनी संकेत' },
+  emergencySignAccident: { en: 'an accident or a bad fall', ta: 'விபத்து அல்லது கீழே விழுதல்', hi: 'दुर्घटना या गिरना' },
   emergencySignUnknown: { en: 'a critical warning sign', ta: 'ஒரு முக்கிய எச்சரிக்கை அறிகுறி', hi: 'एक गंभीर चेतावनी संकेत' },
   noRecognition: {
     en: 'This browser cannot hear speech. Please use Chrome or Edge. You can still tap the buttons.',
@@ -194,6 +195,7 @@ const S = {
   },
   useTyped: { en: 'Make recap', ta: 'சுருக்கம் செய்', hi: 'सारांश बनाएँ' },
   doctorSpeaks: { en: 'Doctor speaks', ta: 'மருத்துவர் பேசும் மொழி', hi: 'डॉक्टर की भाषा' },
+  pleaseConfirm: { en: 'please confirm', ta: 'உறுதி செய்யவும்', hi: 'कृपया पुष्टि करें' },
   unclearPhrase: { en: 'unclear, not used', ta: 'தெளிவில்லை, பயன்படுத்தவில்லை', hi: 'साफ़ नहीं, इस्तेमाल नहीं' },
   processing: {
     en: 'Reading what the doctor said…',

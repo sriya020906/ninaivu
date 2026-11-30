@@ -12,8 +12,17 @@ export const MIN_CONFIDENCE = 0.7;
 export function hasRealScore(confidence) {
   return typeof confidence === 'number' && Number.isFinite(confidence) && confidence > 0;
 }
-export function isLowConfidence(text, confidence) {
+// Chrome scores correct Tamil/Hindi lower than English, so those use a lower cut-off.
+export function minConfidence(lang = 'en') {
+  return /^(ta|hi)/.test(lang) ? 0.4 : MIN_CONFIDENCE;
+}
+export function isLowConfidence(text, confidence, lang = 'en') {
   if (!text || !text.trim()) return true;
+  return hasRealScore(confidence) && confidence < minConfidence(lang);
+}
+// Accepted but below 0.7 (only possible for ta/hi): kept and used, shown as "please confirm".
+// The voice read-back of every medicine, dose and date catches recognition mistakes.
+export function needsConfirm(confidence) {
   return hasRealScore(confidence) && confidence < MIN_CONFIDENCE;
 }
 
@@ -71,7 +80,7 @@ export function useListen(voice, lang) {
 
       const text = (r.text || '').trim();
       if (text && onRecognized?.(text)) return null;
-      if (!isLowConfidence(text, r.confidence)) {
+      if (!isLowConfidence(text, r.confidence, L)) {
         fails.current = 0;
         return text;
       }

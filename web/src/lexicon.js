@@ -17,7 +17,7 @@ export const MEDICINES = {
   Rosuvastatin: ['rosuvastatin', 'ரோசுவாஸ்டாடின்', 'रोसुवास्टेटिन'],
   Aspirin: ['aspirin', 'ecosprin', 'ஆஸ்பிரின்', 'एस्पिरिन'],
   Clopidogrel: ['clopidogrel', 'க்ளோபிடோக்ரல்', 'क्लोपिडोग्रेल'],
-  Paracetamol: ['paracetamol', 'crocin', 'calpol', 'பாராசிட்டமால்', 'பாரசிட்டமால்', 'पैरासिटामोल', 'पेरासिटामोल'],
+  Paracetamol: ['paracetamol', 'crocin', 'calpol', 'பாராசிட்டமால்', 'பாரசிட்டமால்', 'பாராசெட்டமால்', 'அரைசிட்டமல்', 'பாராசிட்டமல்','पैरासिटामोल', 'पेरासिटामोल'],
   Dolo: ['dolo', 'டோலோ', 'डोलो'],
   Pantoprazole: ['pantoprazole', 'pan 40', 'pantop', 'பான்டோபிரசோல்', 'पैंटोप्राज़ोल', 'पैंटोप्राजोल'],
   Omeprazole: ['omeprazole', 'omez', 'ஒமெப்ரசோல்', 'ओमेप्राज़ोल'],
@@ -45,20 +45,20 @@ export const MEDICINES = {
 export const displayMedName = (key) => key.replace(/_/g, ' ');
 
 export const TIMES = {
-  morning: ['morning', 'breakfast', 'kaalai', 'kalai', 'subah', 'காலை', 'காலையில்', 'सुबह', 'नाश्ते', 'नाश्ता'],
-  afternoon: ['afternoon', 'lunch', 'noon', 'madhiyam', 'mathiyam', 'dopahar', 'மதியம்', 'மத்தியானம்', 'दोपहर'],
-  night: ['night', 'dinner', 'bedtime', 'bed time', 'iravu', 'raat', 'இரவு', 'ராத்திரி', 'रात', 'सोते समय'],
+  morning: ['morning', 'breakfast', 'kaalai', 'kalai', 'subah', 'காலை', 'காலையில்', 'सुबह', 'नाश्ते', 'नाश्ता', 'மார்னிங்', 'பிரேக்ஃபாஸ்ட்', 'ப்ரேக்ஃபாஸ்ட்', 'பிரேக்பாஸ்ட்', 'मॉर्निंग', 'मार्निंग', 'ब्रेकफास्ट', 'ब्रेकफ़ास्ट'],
+  afternoon: ['afternoon', 'lunch', 'noon', 'madhiyam', 'mathiyam', 'dopahar', 'மதியம்', 'மத்தியானம்', 'दोपहर', 'ஆஃப்டர்நூன்', 'ஆப்டர்நூன்', 'லஞ்ச்', 'आफ्टरनून', 'लंच'],
+  night: ['night', 'dinner', 'bedtime', 'bed time', 'iravu', 'raat', 'இரவு', 'ராத்திரி', 'रात', 'सोते समय', 'நைட்', 'டின்னர்', 'பெட்டைம்', 'नाइट', 'डिनर'],
 };
 
 export const FOOD = {
   before: ['before food', 'before meal', 'before breakfast', 'before lunch', 'before dinner', 'empty stomach',
     'saapadukku munnadi', 'sapadukku munnadi', 'saapadukku mun', 'khane se pehle', 'khana khane se pehle',
     'சாப்பாட்டுக்கு முன்', 'சாப்பிடுவதற்கு முன்', 'உணவுக்கு முன்', 'வெறும் வயிற்றில்',
-    'खाने से पहले', 'खाना खाने से पहले', 'भोजन से पहले', 'खाली पेट', 'नाश्ते से पहले'],
+    'खाने से पहले', 'खाना खाने से पहले', 'भोजन से पहले', 'खाली पेट', 'नाश्ते से पहले', 'பிஃபோர் ஃபுட்', 'பிபோர் ஃபுட்', 'பிஃபோர் புட்', 'பிபோர் புட்', 'பிஃபோர் மீல்', 'எம்ப்டி ஸ்டமக்', 'எம்டி ஸ்டமக்', 'ஃபுட்டுக்கு முன்', 'बिफोर फूड', 'बिफ़ोर फ़ूड', 'बिफोर फ़ूड', 'एम्प्टी स्टमक'],
   after: ['after food', 'after meal', 'after breakfast', 'after lunch', 'after dinner', 'after eating', 'with food',
     'saapitta pinnadi', 'saapadukku pinnadi', 'sapta apram', 'saapittu', 'khane ke baad', 'khana khane ke baad',
-    'சாப்பாட்டுக்குப் பிறகு', 'சாப்பாட்டுக்கு பிறகு', 'சாப்பிட்ட பிறகு', 'சாப்பிட்ட பின்', 'சாப்பிட்டதும்', 'உணவுக்குப் பின்', 'உணவுக்கு பிறகு',
-    'खाने के बाद', 'खाना खाने के बाद', 'भोजन के बाद', 'नाश्ते के बाद'],
+    'சாப்பாட்டுக்குப் பிறகு', 'சாப்பாட்டுக்கு பிறகு', 'சாப்பிட்ட பிறகு', 'சாப்பிட்ட பின்', 'சாப்பிட்டதும்', 'சாப்பிட்டதுக்கு அப்புறம்', 'சாப்பிட்டதுக்கு பிறகு', 'சாப்பிட்டதுக்குப் பிறகு','உணவுக்குப் பின்', 'உணவுக்கு பிறகு',
+    'खाने के बाद', 'खाना खाने के बाद', 'भोजन के बाद', 'नाश्ते के बाद', 'ஆஃப்டர் ஃபுட்', 'ஆப்டர் ஃபுட்', 'ஆஃப்டர் புட்', 'ஆப்டர் புட்', 'ஆஃப்டர் மீல்', 'ஆஃப்டர் பிரேக்ஃபாஸ்ட்', 'ஆஃப்டர் டின்னர்', 'ஃபுட்டுக்கு அப்புறம்', 'சாப்பாட்டுக்கு அப்புறம்', 'சாப்பிட்ட அப்புறம்', 'சாப்பிட்டு', 'आफ्टर फूड', 'आफ्टर फ़ूड', 'आफ़्टर फ़ूड', 'खाना खाकर'],
 };
 
 export const UNSURE = ['not sure', "don't know", 'dont know', 'do not know', 'no idea', 'theriyala', 'theriyathu',
@@ -81,49 +81,49 @@ export const MONTHS = [
 
 // Duration units: canonical key -> spoken forms.
 export const UNITS = {
-  day: ['days', 'day', 'naal', 'naatkal', 'din', 'நாட்கள்', 'நாட்களுக்கு', 'நாள்', 'நாளைக்கு', 'दिन', 'दिनों'],
-  week: ['weeks', 'week', 'vaaram', 'hafte', 'hafta', 'வாரம்', 'வாரங்கள்', 'हफ्ते', 'हफ़्ते', 'हफ्ता', 'सप्ताह'],
-  month: ['months', 'month', 'maasam', 'mahine', 'mahina', 'மாதம்', 'மாதங்கள்', 'महीने', 'महीना'],
+  day: ['days', 'day', 'naal', 'naatkal', 'din', 'நாட்கள்', 'நாட்களுக்கு', 'நாள்', 'நாளைக்கு', 'दिन', 'दिनों', 'டேஸ்', 'டேய்ஸ்', 'डेज़', 'डेज'],
+  week: ['weeks', 'week', 'vaaram', 'hafte', 'hafta', 'வாரம்', 'வாரங்கள்', 'हफ्ते', 'हफ़्ते', 'हफ्ता', 'सप्ताह', 'வீக்ஸ்', 'வீக்', 'वीक्स', 'वीक'],
+  month: ['months', 'month', 'maasam', 'mahine', 'mahina', 'மாதம்', 'மாதங்கள்', 'महीने', 'महीना', 'மந்த்ஸ்', 'மந்த்', 'மன்த்', 'मंथ्स', 'मंथ'],
 };
 
 export const TESTS = {
-  'blood sugar test': ['sugar test', 'fasting sugar', 'sugar check', 'சுகர் டெஸ்ட்', 'சர்க்கரை பரிசோதனை', 'शुगर टेस्ट', 'शुगर की जांच', 'शुगर जांच'],
+  'blood sugar test': ['sugar test', 'fasting sugar', 'sugar check', 'சுகர் டெஸ்ட்', 'சர்க்கரை பரிசோதனை', 'शुगर टेस्ट', 'शुगर की जांच', 'शुगर जांच', 'ஷுகர் டெஸ்ட்', 'சுகர் செக்', 'ஃபாஸ்டிங் சுகர்', 'फास्टिंग शुगर'],
   HbA1c: ['hba1c', 'a1c', 'hb a1c'],
-  'blood test': ['blood test', 'cbc', 'ரத்த பரிசோதனை', 'இரத்தப் பரிசோதனை', 'ப்ளட் டெஸ்ட்', 'खून की जांच', 'ब्लड टेस्ट'],
+  'blood test': ['blood test', 'cbc', 'ரத்த பரிசோதனை', 'இரத்தப் பரிசோதனை', 'ப்ளட் டெஸ்ட்', 'खून की जांच', 'ब्लड टेस्ट', 'பிளட் டெஸ்ட்'],
   'urine test': ['urine test', 'சிறுநீர் பரிசோதனை', 'यूरिन टेस्ट', 'पेशाब की जांच'],
-  ECG: ['ecg', 'ekg', 'ஈசிஜி', 'ईसीजी'],
-  'X-ray': ['x-ray', 'x ray', 'xray', 'எக்ஸ்ரே', 'एक्स-रे', 'एक्सरे'],
+  ECG: ['ecg', 'ekg', 'ஈசிஜி', 'ईसीजी', 'இசிஜி'],
+  'X-ray': ['x-ray', 'x ray', 'xray', 'எக்ஸ்ரே', 'एक्स-रे', 'एक्सरे', 'எக்ஸ் ரே', 'எக்ஸ்-ரே'],
   'scan': [
     'computed tomography', 'magnetic resonance imaging', 'ultrasound', 'sonogram',
-    'mri scan', 'ct scan', 'pet scan', 'mri', 'ct', 'pet', 'scan',
+    'mri scan', 'ct scan', 'pet scan', 'mri', 'ct', 'scan',
     'ஸ்கேன்', 'அல்ட்ராசவுண்ட்', 'स्कैन', 'अल्ट्रासाउंड',
   ],
   'thyroid test': ['thyroid test', 'tsh', 'தைராய்டு', 'थायराइड'],
-  'cholesterol test': ['cholesterol', 'lipid profile', 'கொலஸ்ட்ரால்', 'कोलेस्ट्रॉल'],
-  'kidney test': ['kidney test', 'creatinine', 'கிட்னி டெஸ்ட்', 'किडनी टेस्ट'],
+  'cholesterol test': ['cholesterol', 'lipid profile', 'கொலஸ்ட்ரால்', 'कोलेस्ट्रॉल', 'லிப்பிட் ப்ரொஃபைல்', 'லிப்பிட் புரொஃபைல்', 'लिपिड प्रोफाइल'],
+  'kidney test': ['kidney test', 'creatinine', 'கிட்னி டெஸ்ட்', 'किडनी टेस्ट', 'கிரியேட்டினின்', 'क्रिएटिनिन'],
   'BP check': ['bp check', 'blood pressure check', 'பிபி செக்', 'बीपी चेक'],
 };
 
 // Warning signs the doctor tells the patient to watch for. Key = canonical id (labels in i18n.js).
 export const WARNINGS = {
-  dizziness: ['dizziness', 'dizzy', 'giddiness', 'giddy', 'thalai suthal', 'chakkar', 'தலைச்சுற்றல்', 'தலை சுற்றல்', 'மயக்கம்', 'चक्कर'],
-  chestPain: ['chest pain', 'nenju vali', 'seene mein dard', 'நெஞ்சு வலி', 'நெஞ்சுவலி', 'सीने में दर्द', 'छाती में दर्द'],
-  breathless: ['breathless', 'shortness of breath', 'breathing difficulty', 'மூச்சுத் திணறல்', 'மூச்சு திணறல்', 'सांस फूलना', 'साँस फूलना', 'सांस लेने में तकलीफ'],
-  swelling: ['swelling', 'swollen', 'veekam', 'sujan', 'வீக்கம்', 'सूजन'],
-  fever: ['fever', 'kaichal', 'bukhar', 'காய்ச்சல்', 'बुखार'],
-  vomiting: ['vomiting', 'vomit', 'vaanthi', 'ulti', 'வாந்தி', 'उल्टी'],
-  bleeding: ['bleeding', 'blood in', 'ரத்தம் வந்தால்', 'ரத்தப்போக்கு', 'खून आना', 'खून आए'],
+  dizziness: ['dizziness', 'dizzy', 'giddiness', 'giddy', 'thalai suthal', 'chakkar', 'தலைச்சுற்றல்', 'தலை சுற்றல்', 'மயக்கம்', 'चक्कर', 'டிஸினஸ்', 'டிஸ்ஸினஸ்', 'கிடினஸ்', 'डिज़ीनेस'],
+  chestPain: ['chest pain', 'nenju vali', 'seene mein dard', 'நெஞ்சு வலி', 'நெஞ்சுவலி', 'सीने में दर्द', 'छाती में दर्द', 'செஸ்ட் பெயின்', 'செஸ்ட் பெய்ன்', 'चेस्ट पेन'],
+  breathless: ['breathless', 'shortness of breath', 'breathing difficulty', 'மூச்சுத் திணறல்', 'மூச்சு திணறல்', 'सांस फूलना', 'साँस फूलना', 'सांस लेने में तकलीफ', 'பிரீத்லெஸ்', 'ப்ரீத்லெஸ்', 'ब्रीदलेस'],
+  swelling: ['swelling', 'swollen', 'veekam', 'sujan', 'வீக்கம்', 'सूजन', 'ஸ்வெல்லிங்', 'स्वेलिंग'],
+  fever: ['fever', 'kaichal', 'bukhar', 'காய்ச்சல்', 'बुखार', 'ஃபீவர்', 'பீவர்', 'फीवर'],
+  vomiting: ['vomiting', 'vomit', 'vaanthi', 'ulti', 'வாந்தி', 'उल्टी', 'வாமிட்டிங்', 'வாமிட்', 'वोमिटिंग'],
+  bleeding: ['bleeding', 'blood in', 'ரத்தம் வந்தால்', 'ரத்தப்போக்கு', 'खून आना', 'खून आए', 'ப்ளீடிங்', 'பிளீடிங்', 'ब्लीडिंग'],
   fainting: ['fainting', 'faint', 'blackout', 'unconscious', 'மயக்கம் போட்டால்', 'बेहोशी', 'बेहोश'],
-  headache: ['severe headache', 'headache', 'thalai vali', 'தலைவலி', 'தலை வலி', 'सिरदर्द', 'सिर दर्द'],
+  headache: ['severe headache', 'headache', 'thalai vali', 'தலைவலி', 'தலை வலி', 'सिरदर्द', 'सिर दर्द', 'ஹெட்டேக்', 'ஹெட்ஏக்', 'हेडेक'],
   blurredVision: ['blurred vision', 'blurry vision', 'கண் மங்கல்', 'धुंधला दिखना'],
-  lowSugar: ['low sugar', 'sweating', 'shivering', 'வியர்வை', 'पसीना'],
+  lowSugar: ['low sugar', 'sweating', 'shivering', 'வியர்வை', 'पसीना', 'ஸ்வெட்டிங்', 'स्वेटिंग'],
   rash: ['rash', 'itching', 'அரிப்பு', 'தடிப்பு', 'खुजली', 'चकत्ते'],
   stomachPain: ['stomach pain', 'abdominal pain', 'vayiru vali', 'வயிற்று வலி', 'வயிறு வலி', 'पेट दर्द', 'पेट में दर्द'],
 };
 
 // Words that mark a conditional "if this happens" clause (used for warning signs).
 export const CONDITIONAL = ['if ', 'in case', 'watch for', 'watch out', 'come immediately', 'call', 'agar', 'अगर', 'हो तो',
-  'ஆனால்', 'இருந்தால்', 'வந்தால்', 'ஏற்பட்டால்', 'தெரிந்தால்', 'ஆனா'];
+  'ஆனால்', 'இருந்தால்', 'வந்தால்', 'ஏற்பட்டால்', 'தெரிந்தால்', 'ஆனா', 'இஃப் ', 'இப் ', 'இருந்தா', 'इफ '];
 
 export const NUMBER_WORDS = {
   one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
