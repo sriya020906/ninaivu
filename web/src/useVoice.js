@@ -1,8 +1,10 @@
 // React hook that owns the microphone and the speaker so only one of them is active at a time.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { canListen, startListening, speak, stopSpeaking, voiceStatus, onVoicesChanged } from './speech.js';
+import { canListen as browserCanListen, demo, startListening, speak, stopSpeaking, voiceStatus, onVoicesChanged } from './speech.js';
 import { speechCode } from './i18n.js';
 import { serverTtsAvailable } from './ttsClient.js';
+
+const canListenNow = () => browserCanListen || demo.active;
 
 export function useVoice(lang, slow) {
   const [status, setStatus] = useState('idle'); // idle | listening | speaking | loading (fetching server audio)
@@ -53,7 +55,7 @@ export function useVoice(lang, slow) {
         stopSpeaking();
         abortListening();
         setInterim('');
-        if (!canListen) return resolve({ error: 'unsupported' });
+        if (!canListenNow()) return resolve({ error: 'unsupported' });
         manualStopRef.current = false;
         let settled = false;
         const done = (value) => {
@@ -142,7 +144,7 @@ export function useVoice(lang, slow) {
     startRecording,
     finishListening,
     stopAll,
-    canListen,
+    canListen: canListenNow(),
     // true | false (no voice installed for this language) | null (still loading)
     voiceAvailable: voiceStatus(speechCode(lang)),
     serverTts,

@@ -14,6 +14,7 @@ export function serverTtsAvailable() {
 
 const cache = new Map(); // "lang|text" -> Promise<objectURL>
 let current = null;
+export const isServerAudioPlaying = () => Boolean(current);
 
 export function stopServerAudio() {
   if (current) {

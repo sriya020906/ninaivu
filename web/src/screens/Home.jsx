@@ -5,6 +5,7 @@ import { NinaivuSays, YouSaid } from '../components/Bubbles.jsx';
 import { useListen } from '../useListen.js';
 import { routeHome } from '../intents.js';
 import { t } from '../i18n.js';
+import { DEMO_IDS, demoLabel } from '../demo.js';
 
 const TAB_KEYS = { before: 'tabBefore', during: 'tabDuring', after: 'tabAfter' };
 
@@ -22,7 +23,7 @@ export default function Home({ app }) {
 
   const onMic = async () => {
     setHeard('');
-    const text = await listen();
+    const text = await listen({ onRecognized: app.onUtterance });
     if (!text) return;
     setHeard(text);
     const route = routeHome(text);
@@ -51,6 +52,13 @@ export default function Home({ app }) {
         disabled={!voice.canListen}
       />
       <p className="hint">{t('homeHint', lang)}</p>
+      <div className="card demo-card">
+        <strong>{t('demoTitle', lang)}</strong>
+        <p className="note">{t('demoHint', lang)}</p>
+        {DEMO_IDS.map((id) => (
+          <button key={id} className="btn block" onClick={() => app.startDemo(id)}>{t(demoLabel(id), lang)}</button>
+        ))}
+      </div>
     </section>
   );
 }

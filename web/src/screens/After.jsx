@@ -45,7 +45,7 @@ export default function After({ app }) {
   };
 
   const handleVoice = async () => {
-    const text = await listener.listen();
+    const text = await listener.listen({ onRecognized: app.onUtterance });
     if (!text) return;
     setQuestion(text);
     await submitQuestion(text);

@@ -256,3 +256,15 @@ button:disabled { cursor: not-allowed; opacity: 0.5; }
 /* Accepted Tamil/Hindi phrase scored 0.4–0.7: used, but flagged for the read-back confirmation */
 .transcript p.confirm { background: var(--warn-soft); border-left: 4px solid #f0cf8c; padding: 2px 8px; border-radius: 6px; }
 .confirm-tag { font-size: 13px; color: #8a5a00; font-style: normal; }
+
+/* ---------- Demo mode ---------- */
+.demo-card { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; border-style: dashed; }
+.demo-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; max-width: 560px; margin: 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px;
+  background: #1d2422; color: #fff; box-shadow: var(--shadow);
+}
+.demo-pill { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background: var(--accent); padding: 2px 8px; border-radius: 999px; }
+.demo-caption { flex: 1 1 200px; font-size: 15px; font-weight: 600; }
+.demo-stop { min-height: 40px; font-size: 15px; padding: 6px 12px; }
+.demo-tap { outline: 4px solid var(--accent) !important; outline-offset: 3px; }
