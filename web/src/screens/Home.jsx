@@ -40,7 +40,6 @@ export default function Home({ app }) {
   return (
     <section className="screen home">
       {!voice.canListen && <div className="banner warn">{t('noRecognition', lang)}</div>}
-      {!voice.voiceAvailable && <div className="banner warn">{t('noVoice', lang)}</div>}
       <NinaivuSays text={replyText} lang={lang} onReplay={() => voice.say(replyText)} />
       <YouSaid text={heard} interim={voice.status === 'listening' ? voice.interim : ''} lang={lang} />
       <VoiceIssue issue={issue} lang={lang} onRetry={onMic} onAnswer={answerDidYouSay} />

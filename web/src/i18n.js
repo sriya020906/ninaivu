@@ -68,9 +68,15 @@ const S = {
     hi: 'माइक्रोफ़ोन बंद है। ब्राउज़र में अनुमति दें और फिर कोशिश करें।',
   },
   noVoice: {
-    en: 'No voice for this language on this device. Please read the text on screen.',
-    ta: 'இந்தச் சாதனத்தில் தமிழ் குரல் இல்லை. திரையில் உள்ள எழுத்தைப் படிக்கவும்.',
-    hi: 'इस डिवाइस पर हिन्दी आवाज़ नहीं है। कृपया स्क्रीन पर लिखा पढ़ें।',
+    en: 'English voice not installed on this device. Showing text instead.',
+    ta: 'இந்தச் சாதனத்தில் தமிழ் குரல் நிறுவப்படவில்லை. எழுத்தாகக் காட்டுகிறேன். (Tamil voice not installed on this device. Showing text instead.)',
+    hi: 'इस डिवाइस पर हिन्दी आवाज़ इंस्टॉल नहीं है। लिखकर दिखा रही हूँ। (Hindi voice not installed on this device. Showing text instead.)',
+  },
+  preparingVoice: { en: 'Preparing voice…', ta: 'குரல் தயாராகிறது…', hi: 'आवाज़ तैयार हो रही है…' },
+  noVoiceTip: {
+    en: 'Tip: Microsoft Edge and Android Chrome include Tamil and Hindi voices.',
+    ta: 'குறிப்பு: Microsoft Edge மற்றும் Android Chrome-இல் தமிழ் குரல் உள்ளது.',
+    hi: 'सुझाव: Microsoft Edge और Android Chrome में हिन्दी आवाज़ होती है।',
   },
   comingSoon: { en: 'Coming soon', ta: 'விரைவில்', hi: 'जल्द आ रहा है' },
   beforeIntro: {
@@ -107,6 +113,136 @@ const S = {
   yes: { en: 'Yes', ta: 'ஆம்', hi: 'हाँ' },
   no: { en: 'No', ta: 'இல்லை', hi: 'नहीं' },
   opening: { en: 'Opening {x}.', ta: '{x} திறக்கிறேன்.', hi: '{x} खोल रही हूँ।' },
+
+  // ---- During visit (M3) ----
+  consentQ: {
+    en: 'Do you and your doctor allow recording?',
+    ta: 'நீங்களும் உங்கள் மருத்துவரும் பதிவு செய்ய அனுமதிக்கிறீர்களா?',
+    hi: 'क्या आप और आपके डॉक्टर रिकॉर्डिंग की अनुमति देते हैं?',
+  },
+  consentNote: {
+    en: 'Only words are written down. Audio is never kept. Names and phone numbers are removed.',
+    ta: 'வார்த்தைகள் மட்டும் எழுதப்படும். ஒலி சேமிக்கப்படாது. பெயர்கள், தொலைபேசி எண்கள் நீக்கப்படும்.',
+    hi: 'सिर्फ़ शब्द लिखे जाते हैं। आवाज़ कभी नहीं रखी जाती। नाम और फ़ोन नंबर हटा दिए जाते हैं।',
+  },
+  yesRecord: { en: 'Yes, record', ta: 'ஆம், பதிவு செய்', hi: 'हाँ, रिकॉर्ड करें' },
+  doctorNo: { en: 'Doctor doesn’t allow recording', ta: 'மருத்துவர் அனுமதிக்கவில்லை', hi: 'डॉक्टर अनुमति नहीं देते' },
+  recording: { en: 'Recording', ta: 'பதிவாகிறது', hi: 'रिकॉर्डिंग' },
+  listeningMemory: { en: 'Listening to you', ta: 'உங்களைக் கேட்கிறேன்', hi: 'आपको सुन रही हूँ' },
+  recPaused: {
+    en: 'Recording paused — no speech for 2 minutes.',
+    ta: 'பதிவு நிறுத்தப்பட்டது — 2 நிமிடமாக பேச்சு இல்லை.',
+    hi: 'रिकॉर्डिंग रुकी — 2 मिनट से कोई आवाज़ नहीं।',
+  },
+  resume: { en: 'Resume', ta: 'தொடர்', hi: 'फिर शुरू करें' },
+  makeRecap: { en: 'Make recap', ta: 'சுருக்கம் செய்', hi: 'सारांश बनाएँ' },
+  stopRecording: { en: 'Stop and make recap', ta: 'நிறுத்தி சுருக்கம் செய்', hi: 'रोकें और सारांश बनाएँ' },
+  recordingPrompt: {
+    en: 'Recording started. I only write down words. Tap stop when the doctor is done.',
+    ta: 'பதிவு தொடங்கியது. வார்த்தைகளை மட்டும் எழுதுகிறேன். மருத்துவர் முடித்ததும் நிறுத்து என்பதைத் தட்டவும்.',
+    hi: 'रिकॉर्डिंग शुरू। मैं सिर्फ़ शब्द लिखती हूँ। डॉक्टर की बात पूरी होने पर रोकें दबाएँ।',
+  },
+  memoryPrompt: {
+    en: 'Please tell me what the doctor said. Tap stop when you finish.',
+    ta: 'மருத்துவர் என்ன சொன்னார் என்று சொல்லுங்கள். முடிந்ததும் நிறுத்து என்பதைத் தட்டவும்.',
+    hi: 'डॉक्टर ने क्या कहा, बताइए। पूरा होने पर रोकें दबाएँ।',
+  },
+  typeInstead: { en: 'Type instead', ta: 'தட்டச்சு செய்', hi: 'टाइप करें' },
+  typePlaceholder: {
+    en: 'Type what the doctor said…',
+    ta: 'மருத்துவர் சொன்னதைத் தட்டச்சு செய்யவும்…',
+    hi: 'डॉक्टर ने जो कहा, टाइप करें…',
+  },
+  useTyped: { en: 'Make recap', ta: 'சுருக்கம் செய்', hi: 'सारांश बनाएँ' },
+  doctorSpeaks: { en: 'Doctor speaks', ta: 'மருத்துவர் பேசும் மொழி', hi: 'डॉक्टर की भाषा' },
+  unclearPhrase: { en: 'unclear, not used', ta: 'தெளிவில்லை, பயன்படுத்தவில்லை', hi: 'साफ़ नहीं, इस्तेमाल नहीं' },
+  processing: {
+    en: 'Reading what the doctor said…',
+    ta: 'மருத்துவர் சொன்னதைப் படிக்கிறேன்…',
+    hi: 'डॉक्टर की बात पढ़ रही हूँ…',
+  },
+  engineLLM: { en: 'AI: Gemini', ta: 'AI: Gemini', hi: 'AI: Gemini' },
+  engineRules: {
+    en: 'Offline rules (AI key not set)',
+    ta: 'ஆஃப்லைன் விதிகள் (AI key அமைக்கப்படவில்லை)',
+    hi: 'ऑफ़लाइन नियम (AI key सेट नहीं)',
+  },
+  noMedsFound: {
+    en: 'I could not find any medicines or dates. Please try again, or type what the doctor said.',
+    ta: 'மருந்துகளோ தேதிகளோ கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது மருத்துவர் சொன்னதைத் தட்டச்சு செய்யவும்.',
+    hi: 'कोई दवा या तारीख नहीं मिली। फिर से कोशिश करें, या डॉक्टर की बात टाइप करें।',
+  },
+  startOver: { en: 'Start again', ta: 'மீண்டும் தொடங்கு', hi: 'फिर से शुरू करें' },
+  consentLogged: { en: 'Consent noted at {x}', ta: 'அனுமதி பதிவு: {x}', hi: 'अनुमति दर्ज: {x}' },
+  visitId: { en: 'Visit ID', ta: 'வருகை எண்', hi: 'विज़िट ID' },
+
+  // ---- Review / confirmation ----
+  checkTitle: { en: 'Let’s check what the doctor said', ta: 'மருத்துவர் சொன்னதைச் சரிபார்ப்போம்', hi: 'आइए डॉक्टर की बात जाँच लें' },
+  stepOf: { en: 'Step {i} of {n}', ta: 'படி {i} / {n}', hi: 'चरण {i} / {n}' },
+  isRight: { en: 'Is that right?', ta: 'சரியா?', hi: 'क्या यह सही है?' },
+  sayYesNo: { en: 'Please say yes or no, or tap a button.', ta: 'ஆம் அல்லது இல்லை என்று சொல்லுங்கள், அல்லது தட்டவும்.', hi: 'हाँ या नहीं बोलें, या बटन दबाएँ।' },
+  qFood: {
+    en: 'Did the doctor say the {name} tablet is before or after food?',
+    ta: '{name} மாத்திரையை சாப்பாட்டுக்கு முன்பா, பின்பா என்று மருத்துவர் சொன்னார்?',
+    hi: 'डॉक्टर ने {name} की गोली खाने से पहले लेने को कहा या बाद में?',
+  },
+  qTimes: {
+    en: 'When should you take {name}? Morning, afternoon or night?',
+    ta: '{name} எப்போது எடுக்க வேண்டும்? காலை, மதியம், அல்லது இரவு?',
+    hi: '{name} कब लेनी है? सुबह, दोपहर या रात?',
+  },
+  qDose: {
+    en: 'What dose of {name} did the doctor say? For example, 500 mg.',
+    ta: '{name} எவ்வளவு அளவு என்று மருத்துவர் சொன்னார்? உதாரணம்: 500 mg.',
+    hi: 'डॉक्टर ने {name} की कितनी खुराक बताई? जैसे 500 mg.',
+  },
+  qVisit: {
+    en: 'When did the doctor ask you to come back?',
+    ta: 'மருத்துவர் எப்போது மீண்டும் வரச் சொன்னார்?',
+    hi: 'डॉक्टर ने दोबारा कब आने को कहा?',
+  },
+  testsAre: { en: 'Tests: {x}.', ta: 'பரிசோதனைகள்: {x}.', hi: 'जाँच: {x}।' },
+  beforeFood: { en: 'Before food', ta: 'சாப்பாட்டுக்கு முன்', hi: 'खाने से पहले' },
+  afterFood: { en: 'After food', ta: 'சாப்பாட்டுக்குப் பிறகு', hi: 'खाने के बाद' },
+  notSure: { en: 'Not sure', ta: 'தெரியாது', hi: 'पता नहीं' },
+  done: { en: 'Done', ta: 'முடிந்தது', hi: 'हो गया' },
+  youSaidTag: { en: 'you said', ta: 'நீங்கள் சொன்னது', hi: 'आपने बताया' },
+
+  // ---- Recap ----
+  recapTitle: { en: 'Your recap', ta: 'உங்கள் சுருக்கம்', hi: 'आपका सारांश' },
+  playRecap: { en: 'Play recap', ta: 'சுருக்கத்தைக் கேள்', hi: 'सारांश सुनें' },
+  savedRecap: {
+    en: 'Saved. You can hear it again in After visit.',
+    ta: 'சேமிக்கப்பட்டது. சந்திப்புக்குப் பின் பகுதியில் மீண்டும் கேட்கலாம்.',
+    hi: 'सेव हो गया। “मुलाक़ात के बाद” में फिर से सुन सकते हैं।',
+  },
+  noRecaps: {
+    en: 'No recaps yet. Record a visit in “During visit”.',
+    ta: 'இன்னும் சுருக்கம் இல்லை. “சந்திப்பின் போது” பகுதியில் பதிவு செய்யுங்கள்.',
+    hi: 'अभी कोई सारांश नहीं। “मुलाक़ात के दौरान” में रिकॉर्ड करें।',
+  },
+  askDoctor: { en: 'Ask your doctor', ta: 'மருத்துவரிடம் கேளுங்கள்', hi: 'डॉक्टर से पूछें' },
+  lblDose: { en: 'Dose', ta: 'அளவு', hi: 'खुराक' },
+  lblWhen: { en: 'When', ta: 'எப்போது', hi: 'कब' },
+  lblFood: { en: 'Food', ta: 'உணவு', hi: 'खाना' },
+  lblDays: { en: 'How long', ta: 'எத்தனை நாள்', hi: 'कितने दिन' },
+  lblNextVisit: { en: 'Next visit', ta: 'அடுத்த வருகை', hi: 'अगली मुलाक़ात' },
+  lblTests: { en: 'Tests', ta: 'பரிசோதனைகள்', hi: 'जाँच' },
+  lblWarnings: { en: 'Warning signs', ta: 'எச்சரிக்கை அறிகுறிகள்', hi: 'चेतावनी के लक्षण' },
+  unconfirmed: { en: 'Not confirmed. Check with your doctor.', ta: 'உறுதி செய்யப்படவில்லை. மருத்துவரிடம் சரிபார்க்கவும்.', hi: 'पक्का नहीं। डॉक्टर से जाँच लें।' },
+
+  // Recap sentence pieces (assembled in recap.js)
+  rTake: { en: 'Take {name}{dose}{when}{days}.', ta: '{name}{dose}{when}{days} எடுத்துக்கொள்ளுங்கள்.', hi: '{name}{dose}{when}{days} लें।' },
+  rDoseUnclear: { en: 'The dose of {name} was not clear. Ask your doctor.', ta: '{name} அளவு தெளிவாக இல்லை. மருத்துவரிடம் கேளுங்கள்.', hi: '{name} की खुराक साफ़ नहीं थी। डॉक्टर से पूछें।' },
+  rFoodUnclear: { en: 'Ask your doctor if {name} is before or after food.', ta: '{name} சாப்பாட்டுக்கு முன்பா பின்பா என்று மருத்துவரிடம் கேளுங்கள்.', hi: '{name} खाने से पहले लें या बाद में, डॉक्टर से पूछें।' },
+  rTimesUnclear: { en: 'Ask your doctor what time to take {name}.', ta: '{name} எந்த நேரம் எடுக்க வேண்டும் என்று மருத்துவரிடம் கேளுங்கள்.', hi: '{name} किस समय लेनी है, डॉक्टर से पूछें।' },
+  rNameUnclear: { en: 'One medicine name was not clear. Ask your doctor or pharmacist.', ta: 'ஒரு மருந்தின் பெயர் தெளிவாக இல்லை. மருத்துவரிடம் கேளுங்கள்.', hi: 'एक दवा का नाम साफ़ नहीं था। डॉक्टर या केमिस्ट से पूछें।' },
+  rUnconfirmed: { en: '{name} was not confirmed. Please check it with your doctor.', ta: '{name} உறுதி செய்யப்படவில்லை. மருத்துவரிடம் சரிபார்க்கவும்.', hi: '{name} पक्की नहीं हुई। डॉक्टर से जाँच लें।' },
+  rVisitDate: { en: 'Come back on {x}.', ta: '{x} அன்று மீண்டும் வாருங்கள்.', hi: '{x} को फिर से आएँ।' },
+  rVisitAfter: { en: 'Come back in {x}.', ta: '{x} கழித்து மீண்டும் வாருங்கள்.', hi: '{x} बाद फिर से आएँ।' },
+  rVisitUnclear: { en: 'Ask your doctor when to come back.', ta: 'எப்போது மீண்டும் வர வேண்டும் என்று மருத்துவரிடம் கேளுங்கள்.', hi: 'दोबारा कब आना है, डॉक्टर से पूछें।' },
+  rTests: { en: 'Get these tests done: {x}.', ta: 'இந்தப் பரிசோதனைகளைச் செய்யுங்கள்: {x}.', hi: 'ये जाँच करवाएँ: {x}।' },
+  rWarnings: { en: 'Watch for {x}.', ta: 'இவற்றைக் கவனியுங்கள்: {x}.', hi: 'इन पर ध्यान दें: {x}।' },
 
   // ---- Fixed, non-AI safety line. Always the last sentence of every recap. ----
   safetyClose: {
@@ -153,3 +289,44 @@ export function detectLanguageName(text) {
   }
   return null;
 }
+
+// ---------- Value labels used in recaps ----------
+export const AND = { en: ' and ', ta: ' மற்றும் ', hi: ' और ' };
+
+export const TIME_LABELS = {
+  morning: { en: 'morning', ta: 'காலை', hi: 'सुबह' },
+  afternoon: { en: 'afternoon', ta: 'மதியம்', hi: 'दोपहर' },
+  night: { en: 'night', ta: 'இரவு', hi: 'रात' },
+};
+
+// English recap phrasing: "in the morning", "at night"; with food: "after breakfast".
+export const EN_TIME_PHRASE = { morning: 'in the morning', afternoon: 'in the afternoon', night: 'at night' };
+export const EN_MEAL = { morning: 'breakfast', afternoon: 'lunch', night: 'dinner' };
+
+export const MONTH_LABELS = {
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  ta: ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'],
+  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
+};
+
+export const UNIT_LABELS = {
+  day: { en: ['day', 'days'], ta: ['நாள்', 'நாட்கள்'], hi: ['दिन', 'दिन'] },
+  week: { en: ['week', 'weeks'], ta: ['வாரம்', 'வாரங்கள்'], hi: ['हफ़्ता', 'हफ़्ते'] },
+  month: { en: ['month', 'months'], ta: ['மாதம்', 'மாதங்கள்'], hi: ['महीना', 'महीने'] },
+};
+
+export const WARNING_LABELS = {
+  dizziness: { en: 'dizziness', ta: 'தலைச்சுற்றல்', hi: 'चक्कर' },
+  chestPain: { en: 'chest pain', ta: 'நெஞ்சு வலி', hi: 'सीने में दर्द' },
+  breathless: { en: 'breathlessness', ta: 'மூச்சுத் திணறல்', hi: 'साँस फूलना' },
+  swelling: { en: 'swelling', ta: 'வீக்கம்', hi: 'सूजन' },
+  fever: { en: 'fever', ta: 'காய்ச்சல்', hi: 'बुखार' },
+  vomiting: { en: 'vomiting', ta: 'வாந்தி', hi: 'उल्टी' },
+  bleeding: { en: 'bleeding', ta: 'ரத்தப்போக்கு', hi: 'खून आना' },
+  fainting: { en: 'fainting', ta: 'மயக்கம்', hi: 'बेहोशी' },
+  headache: { en: 'severe headache', ta: 'கடும் தலைவலி', hi: 'तेज़ सिरदर्द' },
+  blurredVision: { en: 'blurred vision', ta: 'கண் மங்கல்', hi: 'धुंधला दिखना' },
+  lowSugar: { en: 'sweating or shivering', ta: 'வியர்வை அல்லது நடுக்கம்', hi: 'पसीना या कंपकंपी' },
+  rash: { en: 'rash or itching', ta: 'தடிப்பு அல்லது அரிப்பு', hi: 'खुजली या चकत्ते' },
+  stomachPain: { en: 'stomach pain', ta: 'வயிற்று வலி', hi: 'पेट दर्द' },
+};

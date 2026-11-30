@@ -107,66 +107,124 @@ export function startListening({
   };
 }
 
+import { serverTtsAvailable, fetchAudio, playAudio, stopServerAudio } from './ttsClient.js';
+import { redact } from './redact.js';
+
 // ---------- Speech synthesis ----------
+// Voices load asynchronously in Chrome (voiceschanged). We wait for them before choosing, and we never
+// let an English voice read Tamil/Hindi text (it would only read the numbers).
 let voices = [];
+let voicesLoaded = false;
+const voiceListeners = new Set();
+
 function loadVoices() {
   voices = canSpeak ? window.speechSynthesis.getVoices() : [];
+  if (voices.length) voicesLoaded = true;
+  voiceListeners.forEach((fn) => fn());
 }
-if (canSpeak) {
+
+const voicesReady = new Promise((resolve) => {
+  if (!canSpeak) return resolve();
   loadVoices();
-  window.speechSynthesis.onvoiceschanged = loadVoices;
+  if (voicesLoaded) return resolve();
+  window.speechSynthesis.addEventListener('voiceschanged', () => {
+    loadVoices();
+    resolve();
+  });
+  // Some browsers never fire voiceschanged; after 2s we decide with what we have.
+  setTimeout(() => {
+    loadVoices();
+    voicesLoaded = true;
+    voiceListeners.forEach((fn) => fn());
+    resolve();
+  }, 2000);
+});
+
+if (canSpeak) window.speechSynthesis.addEventListener('voiceschanged', loadVoices);
+
+// Subscribe to voice list changes (returns an unsubscribe function).
+export function onVoicesChanged(fn) {
+  voiceListeners.add(fn);
+  return () => voiceListeners.delete(fn);
 }
 
-function pickVoice(langCode) {
-  const base = langCode.split('-')[0];
-  return (
-    voices.find((v) => v.lang === langCode) ||
-    voices.find((v) => v.lang.replace('_', '-').startsWith(base + '-')) ||
-    voices.find((v) => v.lang.startsWith(base)) ||
-    null
+const norm = (l) => (l || '').replace('_', '-').toLowerCase();
+
+export function pickVoice(langCode) {
+  const want = norm(langCode);
+  const base = want.split('-')[0];
+  const matches = voices.filter((v) => norm(v.lang) === want || norm(v.lang).split('-')[0] === base);
+  // Prefer exact region, then natural/online voices (Edge has natural ta-IN and hi-IN voices).
+  matches.sort(
+    (a, b) =>
+      (norm(b.lang) === want) - (norm(a.lang) === want) ||
+      /natural|online|google/i.test(b.name) - /natural|online|google/i.test(a.name)
   );
+  return matches[0] || null;
 }
 
-export function hasVoice(langCode) {
+// true = a voice exists, false = voices are loaded and none matches, null = not known yet.
+export function voiceStatus(langCode) {
   if (!canSpeak) return false;
-  if (!voices.length) loadVoices();
-  return voices.length === 0 ? true : Boolean(pickVoice(langCode)); // unknown yet: assume yes
+  if (!voicesLoaded) return null;
+  return Boolean(pickVoice(langCode));
 }
 
 let speakId = 0;
 
 export function stopSpeaking() {
   speakId++;
+  stopServerAudio();
   if (canSpeak) window.speechSynthesis.cancel();
 }
 
-// Speaks text sentence by sentence (Chrome cuts long utterances). Resolves when done
-// or when interrupted by stopSpeaking() / a newer speak() call.
-export function speak(text, langCode = 'en-IN', { slow = false } = {}) {
-  if (!canSpeak || !text) return Promise.resolve();
+// Speaks text in this order:
+//   a) a matching browser voice (fast, free), sentence by sentence (Chrome cuts long utterances);
+//   b) else our server TTS (Gemini) if available — one request, cached;
+//   c) else nothing: the caller keeps the text on screen and shows the 'voice not installed' banner.
+// Resolves to 'spoken' | 'novoice' | 'failed' | 'interrupted'.
+// browserOnly: never send this text to the server (e.g. it contains the user's own words).
+export async function speak(text, langCode = 'en-IN', { slow = false, browserOnly = false, onLoading } = {}) {
+  if (!text) return 'failed';
   stopSpeaking();
   const myId = speakId;
+  await voicesReady;
+  if (myId !== speakId) return 'interrupted';
+  const voice = canSpeak ? pickVoice(langCode) : null;
+
+  if (!voice && !langCode.startsWith('en')) {
+    if (browserOnly || !(await serverTtsAvailable())) return 'novoice';
+    if (myId !== speakId) return 'interrupted';
+    onLoading?.(true);
+    let url;
+    try {
+      url = await fetchAudio(redact(text), langCode.slice(0, 2));
+    } catch {
+      return 'failed';
+    } finally {
+      onLoading?.(false);
+    }
+    if (myId !== speakId) return 'interrupted';
+    const ok = await playAudio(url, { slow });
+    return myId !== speakId ? 'interrupted' : ok ? 'spoken' : 'failed';
+  }
+  if (!canSpeak) return 'novoice';
   const parts = text.split(/(?<=[.!?।])\s+/).filter(Boolean);
-  const voice = pickVoice(langCode);
-  return parts.reduce(
-    (chain, part) =>
-      chain.then(
-        () =>
-          new Promise((resolve) => {
-            if (myId !== speakId) return resolve();
-            const u = new SpeechSynthesisUtterance(part);
-            u.lang = langCode;
-            if (voice) u.voice = voice;
-            u.rate = slow ? 0.7 : 0.95;
-            // Safety net: some browsers never fire onend.
-            const guard = setTimeout(resolve, 2500 + part.length * (slow ? 160 : 110));
-            u.onend = u.onerror = () => {
-              clearTimeout(guard);
-              resolve();
-            };
-            window.speechSynthesis.speak(u);
-          })
-      ),
-    Promise.resolve()
-  );
+  for (const part of parts) {
+    if (myId !== speakId) return 'interrupted';
+    await new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = voice ? voice.lang.replace('_', '-') : langCode;
+      if (voice) u.voice = voice;
+      u.rate = slow ? 0.7 : 0.95;
+      // Safety net: some browsers never fire onend.
+      const guard = setTimeout(resolve, 2500 + part.length * (slow ? 160 : 110));
+      u.onend = u.onerror = () => {
+        clearTimeout(guard);
+        resolve();
+      };
+      window.speechSynthesis.speak(u);
+    });
+  }
+  return myId === speakId ? 'spoken' : 'interrupted';
 }

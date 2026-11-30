@@ -7,11 +7,14 @@ import { t, yesNo } from './i18n.js';
 
 export const MIN_CONFIDENCE = 0.7;
 
-// Chrome sometimes reports confidence 0 for a final result it is sure of (notably ta-IN / hi-IN).
-// We only treat a result as low-confidence when the browser gave a real score below the threshold.
+// Chrome reports confidence 0 (or nothing) for many ta-IN / hi-IN results: that means "no score", not "bad".
+// A result is low-confidence only when the browser gives a real score strictly between 0 and 0.7.
+export function hasRealScore(confidence) {
+  return typeof confidence === 'number' && Number.isFinite(confidence) && confidence > 0;
+}
 export function isLowConfidence(text, confidence) {
   if (!text || !text.trim()) return true;
-  return confidence > 0 && confidence < MIN_CONFIDENCE;
+  return hasRealScore(confidence) && confidence < MIN_CONFIDENCE;
 }
 
 export function useListen(voice, lang) {
@@ -78,7 +81,8 @@ export function useListen(voice, lang) {
         return new Promise((resolve) => {
           pending.current = { resolve, text };
           (async () => {
-            await voice.say(t('didYouSay', L, { x: text }));
+            // Contains the user's own words: browser voice only, never sent to the server.
+            await voice.say(t('didYouSay', L, { x: text }), undefined, { browserOnly: true });
             if (pending.current?.text !== text) return; // already answered by tap
             const a = await voice.listenOnce({ silenceMs: 7000 });
             if (pending.current?.text !== text) return;

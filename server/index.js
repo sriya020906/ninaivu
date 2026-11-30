@@ -1,9 +1,10 @@
 // Ninaivu server: serves the built frontend and proxies LLM calls so API keys stay server-side.
+import './env.js';
 import express from 'express';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { llmStatus, extractWithLLM } from './llm.js';
+import { llmStatus, extractWithLLM, ttsStatus, synthesize } from './llm.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -28,6 +29,28 @@ app.post('/api/extract', async (req, res) => {
   } catch (err) {
     console.error('[extract] LLM failed:', err.message);
     res.json({ source: 'none', reason: 'llm error' });
+  }
+});
+
+// ---- Text-to-speech fallback for languages the browser cannot speak ----
+app.get('/api/tts/status', (_req, res) => {
+  res.json({ available: ttsStatus(), reason: ttsStatus() ? undefined : 'key not set' });
+});
+
+// Body: { text, lang }. Only short reply/recap text (already redacted on the client) is accepted.
+app.post('/api/tts', async (req, res) => {
+  const text = String(req.body?.text || '').trim();
+  const lang = String(req.body?.lang || '');
+  if (!ttsStatus()) return res.status(503).json({ error: 'key not set' });
+  if (!text || text.length > 1500 || !['en', 'ta', 'hi'].includes(lang)) {
+    return res.status(400).json({ error: 'bad request' });
+  }
+  try {
+    const { audio, type } = await synthesize(scrub(text), lang);
+    res.set({ 'Content-Type': type, 'Cache-Control': 'private, max-age=86400' }).send(audio);
+  } catch (err) {
+    console.error('[tts] failed:', err.message);
+    res.status(502).json({ error: 'tts failed' });
   }
 });
 
