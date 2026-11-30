@@ -57,6 +57,30 @@ const S = {
     ta: 'இது மருத்துவர் அல்ல, அவசர சேவையும் அல்ல. அவசரத்திற்கு 112 அழைக்கவும்.',
     hi: 'यह डॉक्टर या आपातकालीन सेवा नहीं है। आपात स्थिति में 112 पर कॉल करें।',
   },
+  emergencyTitle: { en: 'Possible emergency', ta: 'அவசரநிலை இருக்கலாம்', hi: 'संभावित आपात स्थिति' },
+  emergencyDetected: {
+    en: 'Possible emergency warning sign detected: {sign}. If this is happening now, call 112 immediately.',
+    ta: 'அவசர எச்சரிக்கை அறிகுறி இருக்கலாம்: {sign}. இது இப்போது நடக்கிறது என்றால், உடனே 112 அழைக்கவும்.',
+    hi: 'संभावित आपात संकेत मिला: {sign}। अगर यह अभी हो रहा है, तो तुरंत 112 पर कॉल करें।',
+  },
+  emergencyCall112: { en: 'Call 112 now', ta: 'இப்போது 112 அழைக்கவும்', hi: 'अभी 112 पर कॉल करें' },
+  emergencyCallNote: {
+    en: 'Ninaivu cannot diagnose or provide emergency care.',
+    ta: 'நினைவு நோயறிதலோ அவசர சிகிச்சையோ வழங்காது.',
+    hi: 'निनैवु निदान या आपातकालीन इलाज नहीं कर सकता।',
+  },
+  emergencyReturn: { en: 'Return to conversation', ta: 'உரையாடலுக்குத் திரும்பு', hi: 'बातचीत पर लौटें' },
+  emergencyCapturePaused: {
+    en: 'Recording stopped after the warning. Resume only if it is safe to continue.',
+    ta: 'எச்சரிக்கைக்குப் பிறகு பதிவு நிறுத்தப்பட்டது. தொடர்வது பாதுகாப்பானால் மட்டும் மீண்டும் தொடங்கவும்.',
+    hi: 'चेतावनी के बाद रिकॉर्डिंग रुक गई। सुरक्षित होने पर ही फिर से शुरू करें।',
+  },
+  emergencySignChestPain: { en: 'chest pain', ta: 'நெஞ்சு வலி', hi: 'सीने में दर्द' },
+  emergencySignBreathless: { en: 'difficulty breathing', ta: 'மூச்சுத் திணறல்', hi: 'साँस लेने में कठिनाई' },
+  emergencySignUnconscious: { en: 'unconsciousness', ta: 'நினைவிழப்பு', hi: 'बेहोशी' },
+  emergencySignBleeding: { en: 'severe bleeding', ta: 'கடுமையான ரத்தப்போக்கு', hi: 'गंभीर रक्तस्राव' },
+  emergencySignStroke: { en: 'possible stroke warning signs', ta: 'பக்கவாத எச்சரிக்கை அறிகுறிகள் இருக்கலாம்', hi: 'संभावित स्ट्रोक के चेतावनी संकेत' },
+  emergencySignUnknown: { en: 'a critical warning sign', ta: 'ஒரு முக்கிய எச்சரிக்கை அறிகுறி', hi: 'एक गंभीर चेतावनी संकेत' },
   noRecognition: {
     en: 'This browser cannot hear speech. Please use Chrome or Edge. You can still tap the buttons.',
     ta: 'இந்த உலாவியால் பேச்சைக் கேட்க முடியாது. Chrome அல்லது Edge பயன்படுத்தவும். பொத்தான்களைத் தட்டியும் பயன்படுத்தலாம்.',
@@ -83,6 +107,21 @@ const S = {
     en: 'Note down what you want to tell the doctor.',
     ta: 'மருத்துவரிடம் சொல்ல வேண்டியதைக் குறித்துக் கொள்ளுங்கள்.',
     hi: 'डॉक्टर को जो बताना है, वह लिख लें।',
+  },
+  beforeSymptomsLabel: {
+    en: 'Symptoms or notes for your visit',
+    ta: 'சந்திப்புக்கான அறிகுறிகள் அல்லது குறிப்புகள்',
+    hi: 'मुलाक़ात के लिए लक्षण या नोट्स',
+  },
+  beforeSymptomsPlaceholder: {
+    en: 'Describe what you want to tell the doctor.',
+    ta: 'மருத்துவரிடம் சொல்ல வேண்டியதை எழுதுங்கள்.',
+    hi: 'डॉक्टर को जो बताना है, लिखें।',
+  },
+  beforeSymptomsNote: {
+    en: 'You can type or say your symptoms. Critical warning signs are checked on this device.',
+    ta: 'அறிகுறிகளை எழுதலாம் அல்லது சொல்லலாம். முக்கிய எச்சரிக்கை அறிகுறிகள் இந்தச் சாதனத்தில் சரிபார்க்கப்படும்.',
+    hi: 'आप लक्षण लिख या बोल सकते हैं। गंभीर चेतावनी संकेत इसी डिवाइस पर जाँचे जाते हैं।',
   },
   duringIntro: {
     en: 'Record what the doctor says, with permission.',

@@ -43,6 +43,7 @@ export default function During({ app }) {
   const [saved, setSaved] = useState(null);
   const [micError, setMicError] = useState(null);
   const [paused, setPaused] = useState(false);
+  const [emergencyPaused, setEmergencyPaused] = useState(false);
 
   const recRef = useRef(null);
   const stopRequested = useRef(false);
@@ -73,6 +74,7 @@ export default function During({ app }) {
     if (!voice.canListen) return;
     stopRequested.current = false;
     setPaused(false);
+    setEmergencyPaused(false);
     recRef.current = voice.startRecording({
       langOverride: l,
       // Doctors pause, so a recording keeps going through silence; only 2 minutes of silence pauses it.
@@ -81,7 +83,11 @@ export default function During({ app }) {
         if (!text) return;
         const ok = !isLowConfidence(text, confidence);
         setPhrases((p) => [...p, { text, ok, confidence }]);
-        if (ok && m === 'memory') onUtterance?.(text); // the patient's own words go through the emergency check
+        if (onUtterance?.(text)) {
+          setPaused(true);
+          setEmergencyPaused(true);
+          recRef.current?.stop();
+        }
       },
       onSilence: async () => {
         if (m === 'record') {
@@ -119,6 +125,7 @@ export default function During({ app }) {
     silences.current = 0;
     processing.current = false;
     setPaused(false);
+    setEmergencyPaused(false);
     setStage('capture');
     await voice.say(t(m === 'record' ? 'recordingPrompt' : 'memoryPrompt', lang));
     begin(m, recLang);
@@ -139,6 +146,16 @@ export default function During({ app }) {
     if (stage === 'capture' && voice.status === 'listening') {
       recRef.current?.stop();
       setTimeout(() => begin(mode, l), 300);
+    }
+  };
+
+  const onTypedChange = (event) => {
+    const value = event.target.value;
+    setTyped(value);
+    if (onUtterance?.(value)) {
+      setPaused(true);
+      setEmergencyPaused(true);
+      recRef.current?.stop();
     }
   };
 
@@ -226,9 +243,11 @@ export default function During({ app }) {
         )}
         {paused && (
           <div className="card issue warn" role="alert">
-            <p className="issue-text">{t('recPaused', lang)}</p>
+            <p className="issue-text">{t(emergencyPaused ? 'emergencyCapturePaused' : 'recPaused', lang)}</p>
             <div className="btn-row">
-              <button className="btn primary" onClick={() => begin(mode, recLang)}><RecordIcon /> {t('resume', lang)}</button>
+              {voice.canListen && (
+                <button className="btn primary" onClick={() => begin(mode, recLang)}><RecordIcon /> {t('resume', lang)}</button>
+              )}
               <button className="btn" onClick={stopCapture}>{t('makeRecap', lang)}</button>
             </div>
           </div>
@@ -251,7 +270,7 @@ export default function During({ app }) {
           {!phrases.length && !voice.interim && <p className="placeholder">{t(mode === 'record' ? 'recordingPrompt' : 'memoryPrompt', lang)}</p>}
         </div>
         {typing ? (
-          <textarea className="text-input area" rows={4} value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('typePlaceholder', lang)} />
+          <textarea className="text-input area" rows={4} value={typed} onChange={onTypedChange} placeholder={t('typePlaceholder', lang)} />
         ) : (
           <button className="link-btn" onClick={() => setTyping(true)}>{t('typeInstead', lang)}</button>
         )}

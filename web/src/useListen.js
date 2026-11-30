@@ -46,7 +46,7 @@ export function useListen(voice, lang) {
 
   // Resolves with the accepted text, or null when there is nothing usable.
   const listen = useCallback(
-    async ({ silenceMs = 8000 } = {}) => {
+    async ({ silenceMs = 8000, onRecognized } = {}) => {
       const L = langRef.current;
       if (pending.current) answerDidYouSay(false);
       setIssue(null);
@@ -70,6 +70,7 @@ export function useListen(voice, lang) {
       }
 
       const text = (r.text || '').trim();
+      if (text && onRecognized?.(text)) return null;
       if (!isLowConfidence(text, r.confidence)) {
         fails.current = 0;
         return text;
