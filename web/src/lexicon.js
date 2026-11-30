@@ -93,7 +93,11 @@ export const TESTS = {
   'urine test': ['urine test', 'சிறுநீர் பரிசோதனை', 'यूरिन टेस्ट', 'पेशाब की जांच'],
   ECG: ['ecg', 'ekg', 'ஈசிஜி', 'ईसीजी'],
   'X-ray': ['x-ray', 'x ray', 'xray', 'எக்ஸ்ரே', 'एक्स-रे', 'एक्सरे'],
-  'scan': ['ultrasound', 'scan', 'ஸ்கேன்', 'स्कैन'],
+  'scan': [
+    'computed tomography', 'magnetic resonance imaging', 'ultrasound', 'sonogram',
+    'mri scan', 'ct scan', 'pet scan', 'mri', 'ct', 'pet', 'scan',
+    'ஸ்கேன்', 'அல்ட்ராசவுண்ட்', 'स्कैन', 'अल्ट्रासाउंड',
+  ],
   'thyroid test': ['thyroid test', 'tsh', 'தைராய்டு', 'थायराइड'],
   'cholesterol test': ['cholesterol', 'lipid profile', 'கொலஸ்ட்ரால்', 'कोलेस्ट्रॉल'],
   'kidney test': ['kidney test', 'creatinine', 'கிட்னி டெஸ்ட்', 'किडनी टेस्ट'],

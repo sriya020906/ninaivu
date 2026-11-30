@@ -2,7 +2,7 @@
 // Unclear values are shown in orange as "Ask your doctor"; values the patient supplied are tagged "you said".
 import { t } from '../i18n.js';
 import { UNCLEAR } from '../extract.js';
-import { timesText, durationText, visitText, warningText, buildRecapText } from '../recap.js';
+import { timesText, durationText, visitText, warningText, buildRecapText, testScheduleLine } from '../recap.js';
 import { SpeakerIcon } from './Icons.jsx';
 
 function Field({ label, value, lang, byPatient }) {
@@ -60,6 +60,13 @@ export default function RecapCard({ recap, lang, onPlay, compact }) {
           <div className="fields">
             <Field label={t('lblNextVisit', lang)} value={visitText(d.nextVisit, lang)} lang={lang} byPatient={d.visitByPatient} />
             {d.tests.length > 0 && <Field label={t('lblTests', lang)} value={d.tests.join(', ')} lang={lang} />}
+            {d.testSchedules?.length > 0 && (
+              <Field
+                label={t('lblTestSchedule', lang)}
+                value={d.testSchedules.map((schedule) => testScheduleLine(schedule, lang)).join(' ')}
+                lang={lang}
+              />
+            )}
           </div>
           {d.warningSigns.length > 0 && (
             <div className="warnings">
