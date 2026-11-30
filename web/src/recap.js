@@ -24,6 +24,13 @@ export function timesText(times, lang) {
 
 export const warningText = (w, lang) => WARNING_LABELS[w]?.[lang] || w;
 
+export function testScheduleLine(schedule, lang) {
+  return t('rTestSchedule', lang, {
+    test: schedule.test,
+    date: visitText(schedule.date, lang),
+  });
+}
+
 function whenPart(m, lang) {
   const times = m.times === UNCLEAR ? null : m.times;
   const food = m.food === UNCLEAR ? null : m.food;
@@ -78,6 +85,7 @@ export function buildRecapText(d, lang) {
   const lines = [];
   d.medicines.forEach((m) => lines.push(...medicineLines(m, lang)));
   if (d.tests.length) lines.push(t('rTests', lang, { x: joinList(d.tests, lang) }));
+  (d.testSchedules || []).forEach((schedule) => lines.push(testScheduleLine(schedule, lang)));
   lines.push(visitLine(d.nextVisit, lang));
   if (d.warningSigns.length) lines.push(t('rWarnings', lang, { x: joinList(d.warningSigns.map((w) => warningText(w, lang)), lang) }));
   lines.push(t('safetyClose', lang)); // fixed, never AI-generated

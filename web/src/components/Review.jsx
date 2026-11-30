@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, yesNo, TIME_LABELS } from '../i18n.js';
 import { UNCLEAR, parseFood, parseTimes, parseDose, parseVisit, isUnsure } from '../extract.js';
-import { medicineSentence, visitLine } from '../recap.js';
+import { medicineSentence, visitLine, testScheduleLine } from '../recap.js';
 import { useListen } from '../useListen.js';
 import { NinaivuSays, YouSaid } from './Bubbles.jsx';
 import VoiceIssue from './VoiceIssue.jsx';
@@ -29,7 +29,7 @@ export function buildSteps(d) {
     if (m.name !== UNCLEAR) steps.push(...medSteps(m, i));
   });
   steps.push(mk(d.nextVisit === UNCLEAR ? 'visit' : 'confirmVisit'));
-  if (d.tests.length) steps.push(mk('confirmTests'));
+  if (d.tests.length || d.testSchedules?.length) steps.push(mk('confirmTests'));
   return steps;
 }
 
@@ -41,7 +41,10 @@ function questionFor(step, d, lang) {
     case 'confirmVisit':
       return `${visitLine(d.nextVisit, lang)} ${t('isRight', lang)}`;
     case 'confirmTests':
-      return `${t('testsAre', lang, { x: d.tests.join(', ') })} ${t('isRight', lang)}`;
+      return `${[
+        d.tests.length ? t('testsAre', lang, { x: d.tests.join(', ') }) : '',
+        ...(d.testSchedules || []).map((schedule) => testScheduleLine(schedule, lang)),
+      ].filter(Boolean).join(' ')} ${t('isRight', lang)}`;
     case 'food':
       return t('qFood', lang, { name: m.name });
     case 'times':
@@ -133,7 +136,10 @@ export default function Review({ initial, lang, voice, onDone, onUtterance }) {
         }
         break;
       case 'confirmTests':
-        if (value === 'no') d.tests = [];
+        if (value === 'no') {
+          d.tests = [];
+          d.testSchedules = [];
+        }
         break;
       default:
     }

@@ -6,7 +6,8 @@
 //                                                    times: ['morning'|'afternoon'|'night'] | 'unclear'
 //                                                    food: 'before'|'after'|'unclear'
 //                                                    days: { n, unit } | 'unclear'
-//   tests: [string], warningSigns: [string], nextVisit: { type:'date', day, month } | { type:'after', n, unit } | 'unclear'
+//   tests: [string], testSchedules: [{ test, date: { type:'date', day, month } }]
+//   warningSigns: [string], nextVisit: { type:'date', day, month } | { type:'after', n, unit } | 'unclear'
 // }
 import { MEDICINES, TIMES, FOOD, UNSURE, MONTHS, UNITS, TESTS, WARNINGS, CONDITIONAL, NUMBER_WORDS, displayMedName } from './lexicon.js';
 
@@ -61,15 +62,27 @@ function unitKey(word) {
 const MONTH_ALT = altOf(MONTHS.flat());
 const DATE_DM = new RegExp(`(?<!\\d)(\\d{1,2})\\s*(?:of\\s+)?(${MONTH_ALT})`, 'u');
 const DATE_MD = new RegExp(`(${MONTH_ALT})\\s*(\\d{1,2})(?!\\d)`, 'u');
+const DATE_DM_ALL = new RegExp(DATE_DM.source, 'gu');
+const DATE_MD_ALL = new RegExp(DATE_MD.source, 'gu');
 const monthIndex = (word) => MONTHS.findIndex((m) => m.includes(word));
 
-export function parseDate(text) {
+function dateMatches(text) {
   const s = normalize(text);
-  let m = s.match(DATE_DM);
-  if (m && +m[1] >= 1 && +m[1] <= 31) return { type: 'date', day: +m[1], month: monthIndex(m[2]) };
-  m = s.match(DATE_MD);
-  if (m && +m[2] >= 1 && +m[2] <= 31) return { type: 'date', day: +m[2], month: monthIndex(m[1]) };
-  return null;
+  const found = [];
+  for (const [pattern, dayGroup, monthGroup] of [[DATE_DM_ALL, 1, 2], [DATE_MD_ALL, 2, 1]]) {
+    pattern.lastIndex = 0;
+    for (const m of s.matchAll(pattern)) {
+      const day = Number(m[dayGroup]);
+      const month = monthIndex(m[monthGroup]);
+      if (day >= 1 && day <= 31 && month >= 0) found.push({ type: 'date', day, month, index: m.index });
+    }
+  }
+  return found.sort((a, b) => a.index - b.index);
+}
+
+export function parseDate(text) {
+  const { index, ...date } = dateMatches(text)[0] || {};
+  return date.type ? date : null;
 }
 
 export function parseDuration(text) {
@@ -126,7 +139,7 @@ export const isUnsure = (text) => hasAny(normalize(text), UNSURE);
 // ---------- offline extractor ----------
 const NOT_A_DRUG = new Set(['take', 'takes', 'tablet', 'tablets', 'give', 'have', 'with', 'also', 'then', 'dose', 'syrup',
   'capsule', 'about', 'daily', 'morning', 'night', 'after', 'before', 'food', 'every', 'only', 'continue', 'start', 'this', 'that']);
-const VISIT_CUES = ['come back', 'come again', 'review', 'next visit', 'follow up', 'follow-up', 'see me', 'visit again',
+const VISIT_CUES = ['come back', 'come again', 'return', 'review', 'next visit', 'follow up', 'follow-up', 'see me', 'visit again',
   'meet me', 'வாருங்கள்', 'வாங்க', 'வரவும்', 'வர வேண்டும்', 'வரணும்', 'வந்து பாருங்க', 'आना', 'आइए', 'आएं', 'आइये', 'दिखाना', 'दिखाएं', 'फिर से आ'];
 const SENTENCE_END = /[.?!।\n]/;
 
@@ -157,6 +170,81 @@ function sentenceStart(s, idx, floor) {
 function nearVisitCue(s, idx, len) {
   const around = s.slice(Math.max(0, idx - 40), idx + len + 25);
   return hasAny(around, VISIT_CUES);
+}
+
+function cueIndex(text, cues) {
+  const s = normalize(text);
+  const found = cues.map((cue) => s.indexOf(normalize(cue).trim())).filter((idx) => idx >= 0);
+  return found.length ? Math.min(...found) : -1;
+}
+
+function closestDate(text, anchor) {
+  const dates = dateMatches(text);
+  if (!dates.length) return null;
+  const date = dates.reduce((best, current) =>
+    Math.abs(current.index - anchor) < Math.abs(best.index - anchor) ? current : best
+  );
+  const { index, ...value } = date;
+  return value;
+}
+
+function explicitNextVisit(transcript) {
+  for (const clause of normalize(transcript).split(SENTENCE_END)) {
+    const at = cueIndex(clause, VISIT_CUES);
+    if (at < 0) continue;
+    const date = closestDate(clause, at);
+    if (date) return date;
+    const duration = parseDuration(clause);
+    if (duration) return { type: 'after', ...duration };
+  }
+  return null;
+}
+
+function testLabel(test, alias) {
+  if (test !== 'scan') return test;
+  const labels = {
+    'computed tomography': 'CT scan',
+    'magnetic resonance imaging': 'MRI scan',
+    'ultrasound': 'Ultrasound',
+    'sonogram': 'Ultrasound',
+    'mri scan': 'MRI scan',
+    'ct scan': 'CT scan',
+    'pet scan': 'PET scan',
+    'mri': 'MRI',
+    'ct': 'CT',
+    'pet': 'PET scan',
+    'scan': 'Scan',
+    'அல்ட்ராசவுண்ட்': 'Ultrasound',
+    'ஸ்கேன்': 'Scan',
+    'अल्ट्रासाउंड': 'Ultrasound',
+    'स्कैन': 'Scan',
+  };
+  return labels[alias] || test;
+}
+
+function testsInTranscript(text) {
+  return Object.keys(TESTS).filter((test) => hasAny(text, [test.toLowerCase(), ...TESTS[test]]));
+}
+
+function extractTestSchedules(tests, transcript) {
+  const schedules = [];
+  for (const clause of normalize(transcript).split(SENTENCE_END)) {
+    for (const test of tests) {
+      const aliases = [test, ...(TESTS[test] || [])].map((x) => normalize(x).trim()).sort((a, b) => b.length - a.length);
+      const mentions = aliases
+        .map((alias) => ({ alias, match: clause.match(aliasRe(alias, 'u')) }))
+        .filter((entry) => entry.match)
+        .sort((a, b) => a.match.index - b.match.index || b.alias.length - a.alias.length);
+      if (!mentions.length) continue;
+      const date = closestDate(clause, mentions[0].match.index);
+      if (!date) continue;
+      const label = testLabel(test, mentions[0].alias);
+      if (!schedules.some((x) => x.test === label && x.date.day === date.day && x.date.month === date.month)) {
+        schedules.push({ test: label, date });
+      }
+    }
+  }
+  return schedules;
 }
 
 function durationIn(seg) {
@@ -194,7 +282,7 @@ export function extractRules(transcript) {
     };
   });
 
-  const tests = Object.keys(TESTS).filter((k) => hasAny(s, [k.toLowerCase(), ...TESTS[k]]));
+  const tests = testsInTranscript(s);
 
   const clauses = s.split(SENTENCE_END);
   const warningSigns = [];
@@ -203,16 +291,15 @@ export function extractRules(transcript) {
     for (const [k, aliases] of Object.entries(WARNINGS)) if (hasAny(c, aliases) && !warningSigns.includes(k)) warningSigns.push(k);
   }
 
-  let nextVisit = null;
-  for (const c of clauses) {
-    if (hasAny(c, VISIT_CUES)) {
-      nextVisit = parseDate(c) || (parseDuration(c) && { type: 'after', ...parseDuration(c) });
-      if (nextVisit) break;
-    }
-  }
-  if (!nextVisit) nextVisit = parseDate(s);
+  const nextVisit = explicitNextVisit(s);
 
-  return { medicines, tests, warningSigns, nextVisit: nextVisit || UNCLEAR };
+  return {
+    medicines,
+    tests,
+    testSchedules: extractTestSchedules(tests, transcript),
+    warningSigns,
+    nextVisit: nextVisit || UNCLEAR,
+  };
 }
 
 // ---------- LLM output -> internal shape ----------
@@ -247,6 +334,7 @@ export function fromLLM(raw) {
   return {
     medicines,
     tests: list(r.tests).map((x) => asKey(x, TESTS) || x),
+    testSchedules: [],
     warningSigns: list(r.warningSigns).map((x) => asKey(x, WARNINGS) || x),
     nextVisit: (r.nextVisit && r.nextVisit !== UNCLEAR && parseVisit(String(r.nextVisit))) || UNCLEAR,
   };
@@ -282,22 +370,26 @@ export function ground(data, transcript) {
     items.filter((x) => (table[x] ? hasAny(s, [String(x).toLowerCase(), ...table[x]]) : s.includes(String(x).toLowerCase())));
 
   let nextVisit = data.nextVisit;
-  if (nextVisit !== UNCLEAR) {
-    const ok =
-      nextVisit.type === 'date'
-        ? hasNumber(s, nextVisit.day) && hasAny(s, MONTHS[nextVisit.month] || [])
-        : hasNumber(s, nextVisit.n) && hasAny(s, UNITS[nextVisit.unit] || []);
-    if (!ok) nextVisit = UNCLEAR;
-  }
+  const transcriptVisit = explicitNextVisit(transcript);
+  if (nextVisit !== UNCLEAR && (
+    !transcriptVisit ||
+    nextVisit.type !== transcriptVisit.type ||
+    (nextVisit.type === 'date'
+      ? nextVisit.day !== transcriptVisit.day || nextVisit.month !== transcriptVisit.month
+      : nextVisit.n !== transcriptVisit.n || nextVisit.unit !== transcriptVisit.unit)
+  )) nextVisit = UNCLEAR;
+  const tests = [...new Set([...listOk(data.tests, TESTS), ...testsInTranscript(s)])];
 
   return {
     medicines,
-    tests: [...new Set(listOk(data.tests, TESTS))],
+    tests,
+    testSchedules: extractTestSchedules(tests, transcript),
     warningSigns: [...new Set(listOk(data.warningSigns, WARNINGS))],
     nextVisit,
   };
 }
 
 export function isEmptyRecap(d) {
-  return !d.medicines.length && !d.tests.length && d.nextVisit === UNCLEAR && !d.warningSigns.length;
+  return !d.medicines.length && !d.tests.length && !(d.testSchedules || []).length &&
+    d.nextVisit === UNCLEAR && !d.warningSigns.length;
 }
