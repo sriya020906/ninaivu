@@ -89,6 +89,25 @@ const S = {
     hi: 'अपना सारांश सुनें और उसके बारे में पूछें।',
   },
 
+  // ---- Voice robustness (M2) ----
+  stillThere: { en: 'Are you still there?', ta: 'நீங்கள் இன்னும் இருக்கிறீர்களா?', hi: 'क्या आप अभी भी वहाँ हैं?' },
+  stoppedListening: {
+    en: 'I stopped listening. Tap the mic when you are ready.',
+    ta: 'கேட்பதை நிறுத்தினேன். தயாரானதும் மைக்கைத் தட்டவும்.',
+    hi: 'मैंने सुनना बंद कर दिया। तैयार हों तो माइक दबाएँ।',
+  },
+  noisy: {
+    en: 'It is noisy. Please move closer and try again.',
+    ta: 'சத்தமாக இருக்கிறது. அருகில் வந்து மீண்டும் முயற்சிக்கவும்.',
+    hi: 'बहुत शोर है। कृपया पास आकर फिर से कोशिश करें।',
+  },
+  tryAgain: { en: 'Try again', ta: 'மீண்டும் முயற்சி', hi: 'फिर से कोशिश करें' },
+  didYouSay: { en: 'Did you say “{x}”?', ta: 'நீங்கள் “{x}” என்று சொன்னீர்களா?', hi: 'क्या आपने “{x}” कहा?' },
+  sayAgain: { en: 'Please say it again.', ta: 'தயவுசெய்து மீண்டும் சொல்லுங்கள்.', hi: 'कृपया फिर से बोलें।' },
+  yes: { en: 'Yes', ta: 'ஆம்', hi: 'हाँ' },
+  no: { en: 'No', ta: 'இல்லை', hi: 'नहीं' },
+  opening: { en: 'Opening {x}.', ta: '{x} திறக்கிறேன்.', hi: '{x} खोल रही हूँ।' },
+
   // ---- Fixed, non-AI safety line. Always the last sentence of every recap. ----
   safetyClose: {
     en: 'If you feel worse or notice a warning sign, go to the clinic or call 112.',
@@ -107,6 +126,22 @@ export function t(key, lang = 'en', vars = {}) {
 
 export function speechCode(lang) {
   return LANGS[lang]?.speech || 'en-IN';
+}
+
+// Splits speech into lowercase tokens; works for Latin, Tamil and Devanagari text.
+export function tokens(text) {
+  return (text || '').toLowerCase().split(/[\s,.!?।"'“”]+/).filter(Boolean);
+}
+
+const NO_WORDS = ['no', 'nope', 'wrong', 'not', 'illai', 'illa', 'இல்லை', 'இல்ல', 'தவறு', 'nahi', 'nahin', 'nahi.', 'नहीं', 'नही', 'ना', 'गलत', 'galat'];
+const YES_WORDS = ['yes', 'yeah', 'yep', 'correct', 'right', 'ok', 'okay', 'aama', 'aamam', 'sari', 'ஆம்', 'ஆமாம்', 'ஆமா', 'சரி', 'haan', 'han', 'ha', 'sahi', 'theek', 'हाँ', 'हां', 'हा', 'जी', 'सही', 'ठीक'];
+
+// 'yes' | 'no' | null. "No" wins so "not correct" is a no.
+export function yesNo(text) {
+  const tk = tokens(text);
+  if (tk.some((w) => NO_WORDS.includes(w))) return 'no';
+  if (tk.some((w) => YES_WORDS.includes(w))) return 'yes';
+  return null;
 }
 
 // Returns 'en' | 'ta' | 'hi' if the text names a language, else null.

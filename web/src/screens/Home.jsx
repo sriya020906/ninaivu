@@ -1,30 +1,38 @@
 import { useState } from 'react';
 import MicButton from '../components/MicButton.jsx';
+import VoiceIssue from '../components/VoiceIssue.jsx';
 import { NinaivuSays, YouSaid } from '../components/Bubbles.jsx';
-import { t, detectLanguageName } from '../i18n.js';
+import { useListen } from '../useListen.js';
+import { routeHome } from '../intents.js';
+import { t } from '../i18n.js';
+
+const TAB_KEYS = { before: 'tabBefore', during: 'tabDuring', after: 'tabAfter' };
 
 export default function Home({ app }) {
-  const { lang, setLang, voice } = app;
+  const { lang, setLang, voice, setTab } = app;
+  const { listen, issue, answerDidYouSay } = useListen(voice, lang);
   const [heard, setHeard] = useState('');
   const [reply, setReply] = useState(null);
   const replyText = reply ?? t('howCanIHelp', lang);
 
-  const respond = (text, replyLang = lang) => {
+  const respond = async (text, replyLang = lang) => {
     setReply(text);
-    voice.say(text, replyLang);
+    await voice.say(text, replyLang);
   };
 
   const onMic = async () => {
     setHeard('');
-    const r = await voice.listenOnce();
-    if (r.error === 'not-allowed' || r.error === 'service-not-allowed') return setReply(t('micBlocked', lang));
-    if (r.error) return setReply(t('noRecognition', lang));
-    if (!r.text) return;
-    setHeard(r.text);
-    const picked = detectLanguageName(r.text);
-    if (picked) {
-      setLang(picked, { announce: false });
-      return respond(`${t('languageSet', picked)} ${t('howCanIHelp', picked)}`, picked);
+    const text = await listen();
+    if (!text) return;
+    setHeard(text);
+    const route = routeHome(text);
+    if (route.type === 'language') {
+      setLang(route.lang, { announce: false });
+      return respond(`${t('languageSet', route.lang)} ${t('howCanIHelp', route.lang)}`, route.lang);
+    }
+    if (route.type === 'tab') {
+      await respond(t('opening', lang, { x: t(TAB_KEYS[route.tab], lang) }));
+      return setTab(route.tab);
     }
     respond(t('homeHint', lang));
   };
@@ -32,10 +40,18 @@ export default function Home({ app }) {
   return (
     <section className="screen home">
       {!voice.canListen && <div className="banner warn">{t('noRecognition', lang)}</div>}
+      {!voice.voiceAvailable && <div className="banner warn">{t('noVoice', lang)}</div>}
       <NinaivuSays text={replyText} lang={lang} onReplay={() => voice.say(replyText)} />
       <YouSaid text={heard} interim={voice.status === 'listening' ? voice.interim : ''} lang={lang} />
-      <MicButton status={voice.status} onStart={onMic} onStop={voice.stopAll} lang={lang} disabled={!voice.canListen} />
-      <p className="hint">{t('chooseLanguage', lang)}</p>
+      <VoiceIssue issue={issue} lang={lang} onRetry={onMic} onAnswer={answerDidYouSay} />
+      <MicButton
+        status={voice.status}
+        onStart={onMic}
+        onStop={voice.finishListening}
+        lang={lang}
+        disabled={!voice.canListen}
+      />
+      <p className="hint">{t('homeHint', lang)}</p>
     </section>
   );
 }

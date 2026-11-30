@@ -6,50 +6,52 @@ import { speechCode } from './i18n.js';
 export function useVoice(lang, slow) {
   const [status, setStatus] = useState('idle'); // idle | listening | speaking
   const [interim, setInterim] = useState('');
-  const [error, setError] = useState(null);
   const listenerRef = useRef(null);
+  const manualStopRef = useRef(false);
+  const settleRef = useRef(null);
   const langRef = useRef(lang);
   const slowRef = useRef(slow);
   langRef.current = lang;
   slowRef.current = slow;
 
-  const stopListening = useCallback(() => {
+  const abortListening = useCallback(() => {
     listenerRef.current?.stop();
     listenerRef.current = null;
+    settleRef.current?.({ cancelled: true });
   }, []);
 
   const say = useCallback(
     async (text, langOverride) => {
       if (!text) return;
-      stopListening();
+      abortListening();
       setStatus('speaking');
       await speak(text, speechCode(langOverride || langRef.current), { slow: slowRef.current });
       setStatus((s) => (s === 'speaking' ? 'idle' : s));
     },
-    [stopListening]
+    [abortListening]
   );
 
-  // Listens for ONE phrase. Resolves with { text, confidence } | { silence: true } | { error }.
+  // Listens for ONE phrase. Resolves with exactly one of:
+  //   { text, confidence } | { silence: true } | { error } | { cancelled: true }
   const listenOnce = useCallback(
     ({ silenceMs = 8000, langOverride } = {}) =>
       new Promise((resolve) => {
         stopSpeaking();
-        stopListening();
-        setError(null);
+        abortListening();
         setInterim('');
-        if (!canListen) {
-          setError('unsupported');
-          return resolve({ error: 'unsupported' });
-        }
+        if (!canListen) return resolve({ error: 'unsupported' });
+        manualStopRef.current = false;
         let settled = false;
         const done = (value) => {
           if (settled) return;
           settled = true;
+          if (settleRef.current === done) settleRef.current = null;
           listenerRef.current?.stop();
           listenerRef.current = null;
           setStatus('idle');
           resolve(value);
         };
+        settleRef.current = done;
         setStatus('listening');
         listenerRef.current = startListening({
           lang: speechCode(langOverride || langRef.current),
@@ -57,30 +59,33 @@ export function useVoice(lang, slow) {
           onInterim: setInterim,
           onResult: (r) => done(r),
           onSilence: () => done({ silence: true }),
-          onError: (code) => {
-            setError(code);
-            done({ error: code });
-          },
-          onEnd: () => done({ text: '', confidence: 0 }),
+          onError: (code) => done({ error: code }),
+          onEnd: () => done(manualStopRef.current ? { cancelled: true } : { text: '', confidence: 0 }),
         });
       }),
-    [stopListening]
+    [abortListening]
   );
 
+  // User tapped "Stop" while talking: keep whatever Chrome already heard.
+  const finishListening = useCallback(() => {
+    manualStopRef.current = true;
+    listenerRef.current?.stop();
+  }, []);
+
   const stopAll = useCallback(() => {
-    stopListening();
+    abortListening();
     stopSpeaking();
     setStatus('idle');
-  }, [stopListening]);
+  }, [abortListening]);
 
   useEffect(() => stopAll, [stopAll]);
 
   return {
     status,
     interim,
-    error,
     say,
     listenOnce,
+    finishListening,
     stopAll,
     canListen,
     voiceAvailable: hasVoice(speechCode(lang)),

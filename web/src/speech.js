@@ -30,6 +30,7 @@ export function startListening({
   let stopped = false;
   let silenceTimer = null;
   let rec = null;
+  let gotFinal = false;
 
   const clearSilence = () => clearTimeout(silenceTimer);
   const armSilence = () => {
@@ -55,6 +56,7 @@ export function startListening({
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         if (r.isFinal) {
+          gotFinal = true;
           onResult?.({ text: r[0].transcript.trim(), confidence: r[0].confidence });
         } else {
           interim += r[0].transcript;
@@ -69,8 +71,9 @@ export function startListening({
       onError?.(e.error);
     };
     rec.onend = () => {
-      // Chrome ends continuous sessions on its own after a pause; restart until we are told to stop.
-      if (continuous && !stopped) {
+      // Chrome ends sessions on its own after a pause (or a 'no-speech' error after ~5s).
+      // Restart until our own silence timer or the caller stops us.
+      if (!stopped && (continuous || !gotFinal)) {
         try { begin(); } catch { finish(); }
         return;
       }
